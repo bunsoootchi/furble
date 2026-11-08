@@ -2,8 +2,10 @@
 <html>
 <head>
     <meta charset='utf-8' />
-    <title>Custom Furby Web Bluetooth PLUS</title>
+    <title>FurBLE Plus</title>
     <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <link rel='icon' type='image/webp' href='../logo-face.webp'>
+    <link href='https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap' rel='stylesheet'>
     <link rel='stylesheet' href='furble.css'>
 </head>
 <body>
@@ -14,34 +16,48 @@
 <!-- menu button and menu -->
 <button id='hamburger'>☰</button>
 <div id='menu'>
-    <h2>FurBLE Plus by Bunsoootchi</h2>
+    <a class='maker' href='../'>Made by bunsoootchi<img src='../logo-face.webp' alt=''></a>
     <ul>
-        <li><a href='#dlc'>DLC Upload</a></li>
-        <li><a href='#songs1'>DLC Buttons: Song Pack 1<br> <span style='font-size:10px;'> <i> We Dont Talk Anymore / Party Rock / Make Some Noise</i></span></a></li>
-        <li><a href='#songs2'>DLC Buttons: Song Pack 2<br> <span style='font-size:10px;'> <i> U Can't Touch This / Jingle Bell Rock / Down</i></span></a></li>
-        <li><a href='#songs3'>DLC Buttons: Song Pack 3<br> <span style='font-size:10px;'> <i> Still Into You / Call Me Maybe / Riptide</i></span></a></li>
-        <li><a href='#songs4'>DLC Buttons: Song Pack 4<br> <span style='font-size:10px;'> <i> Best Time Ever / Stay / Hanazuki / Call Me Maybe </i></span></a></li>
-        <li><a href='#songs5'>DLC Buttons: Song Pack 5<br> <span style='font-size:10px;'> <i> Hanazuki / Call Me Maybe / The Sign / Gangnam Style</i></span></a></li>
-        <li><a href='#songs6'>DLC Buttons: Song Pack 6<br> <span style='font-size:10px;'> <i> Unsteady / Best Song Ever / Random Video Reactions</i></span></a></li>
-
-
-        <li><a href='#dlcactions'>DLC Actions<br> <span style='font-size:10px;'> <i> DLC buttons appear here once DLC is activated</i></span></a></li>
-        <li><a href='#actions'>Send Custom Actions<br> <span style='font-size:10px;'> <i> Random Actions / Octave Notes / Custom Commands</i></span></a></li>
-
-
-        <li><a href='#shortcuts1'>Pre-built Actions 1<br> <span style='font-size:10px;'> <i> Birthday Song / Sleeping / Random Singing</i></span></a></li>
-        <li><a href='#shortcuts2'>Pre-built Actions 2<br> <span style='font-size:10px;'> <i> Random Voices / Silent Dancing</i></span></a></li>
-
-        <li><a href='#misc'>Miscellaneous<br> <span style='font-size:10px;'> <i> Antenna Color / Debug Menu / Sensors</i></span></a></li>
+        <li class='group'>Play now</li>
+        <li><a href='#shortcuts1'>Actions and voices<span>Birthday song, sleeping, singing</span></a></li>
+        <li><a href='#shortcuts2'>More voices and dancing<span>Random voices, silent dancing</span></a></li>
+        <li><a href='#actions'>Notes and custom actions<span>Do, re, mi, and any action number</span></a></li>
+        <li class='pack-callout'><p><b>Want your Furby to sing pop songs?</b> Pick a song pack below.</p><svg viewBox='0 0 40 46' aria-hidden='true'><path d='M20 4v34M8 27l12 13 12-13' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg></li>
+        <li class='group'>Song packs</li>
+        <li><a href='#songs1'>Song Pack 1<span>We Don't Talk Anymore, Party Rock, Make Some Noise</span></a></li>
+        <li><a href='#songs2'>Song Pack 2<span>U Can't Touch This, Jingle Bell Rock, Down</span></a></li>
+        <li><a href='#songs3'>Song Pack 3<span>Still Into You, Call Me Maybe, Riptide</span></a></li>
+        <li><a href='#songs4'>Song Pack 4<span>Best Time Ever, Stay, Hanazuki, Call Me Maybe</span></a></li>
+        <li><a href='#songs5'>Song Pack 5<span>Hanazuki, Call Me Maybe, The Sign, Gangnam Style</span></a></li>
+        <li><a href='#songs6'>Song Pack 6<span>Unsteady, Best Song Ever, random video reactions</span></a></li>
+        <li class='group'>More</li>
+        <li><a href='#dlc'>Upload other DLCs<span>Orks, Science, Daleks, and more</span></a></li>
+        <li><a href='#dlcactions'>Buttons for your uploaded DLC<span>They show up here after an upload</span></a></li>
+        <li><a href='#misc'>Antenna, sensors, and eyes<span>Antenna color, eye tests, sensors</span></a></li>
     </ul>
 </div>
 
 
 <div class='header'>
         <button id='connbtn' onclick='doConnectDisconnect()'>Connect</button>
-    <div><h1>FurBLE Plus by Bunsoootchi</h1>
+    <div><h1>FurBLE Plus</h1>
     <span id='state'>Not connected</span></div>
+    <span id='loaded' class='loaded'></span>
     
+</div>
+
+<div id='connect-screen'>
+    <div class='connect-card'>
+        <h2>Connect your Furby</h2>
+        <p id='connect-text'>Wake up your Furby Connect, keep it close, then tap Connect and pick it from the list.</p>
+        <button class='big' onclick='doConnectDisconnect()'>Connect</button>
+        <p class='hint'>Works in Chrome on Android or a computer. Not on iPhone.</p>
+    </div>
+</div>
+
+<div id='pack-tip'>
+    <svg viewBox='0 0 120 60' aria-hidden='true'><path d='M112 8C92 44 52 52 14 34' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round'/><path d='M26 22 12 34l17 8' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>
+    <p><b>Want your Furby to sing pop songs?</b> <span class='desk'>Pick a song pack from the menu.</span><span class='mob'>Tap the menu button at the top left, then pick a song pack.</span></p>
 </div>
 
 <div id='furby-buttons'>
@@ -918,9 +934,13 @@ s.src = 'furble.js?' + Math.random();
 document.body.appendChild(s);
 s.onload = () => {
     log('ready!');
+    // after the buttons turn on or off, the pack upload buttons follow their own checklist
+    const baseEnable = enableButtons;
+    enableButtons = on => { baseEnable(on); refreshPacks(); };
+    setupPacks();
     enableButtons(false);
     updateCurrentSection();
-    loadDLCIndex();
+    loadDLCIndex().then(refreshPacks);
 }
     
 var out = document.getElementById('out');
@@ -954,13 +974,14 @@ var msg = {
 
 function updateCurrentSection() {
     let current = location.hash.substr(1);
-    if (current == '') current = 'dlc';
+    if (current == '') current = 'shortcuts1';
     if ('bluetooth' in navigator === false) 
         current = 'no-web-bluetooth';
     showSection(current);
 }
 
 window.onhashchange = updateCurrentSection; 
+addEventListener('hashchange', () => typeof refreshPacks === 'function' && refreshPacks());
 let currentSection = '';
 let dlcdata = {};
 
@@ -1005,6 +1026,8 @@ async function dlcUploadClicked() {
 }
 
 function setupDLCButtons(dlcParams) {
+    loadedDLC = dlcParams.file;
+    refreshPacks();
     let container = document.getElementById('dlc-actions');
     container.childNodes.forEach(el => el.parentNode.removeChild(el));
     dlcParams.buttons.forEach(p => {
@@ -1026,6 +1049,97 @@ function log2clipboard() {
     msg.ok('Copied to clipboard');
 }
 
+
+// ---------- Song packs: an upload checklist on each pack page, and the buttons wait until the pack is on the Furby ----------
+var loadedDLC = null;
+var uploading = false;
+const PACKS = { songs1: 'tu011090.dlc', songs2: 'tu012750.dlc', songs3: 'tu012770.dlc', songs4: 'tu011840.dlc', songs5: 'tu011880.dlc', songs6: 'tu022060.dlc' };
+
+function setupPacks() {
+    for (const [id, file] of Object.entries(PACKS)) {
+        const sec = document.getElementById(id);
+        const title = 'Song Pack ' + id.slice(5);
+        const h2 = sec.querySelector('h2');
+        h2.textContent = title;
+        // everything after the title becomes the pack's buttons, which wait until the pack is uploaded
+        const buttons = document.createElement('div');
+        buttons.className = 'pack-buttons';
+        while (h2.nextSibling) buttons.appendChild(h2.nextSibling);
+        const old = buttons.querySelector('p');
+        if (old && /Only works if/.test(old.textContent)) old.remove();
+        const card = document.createElement('div');
+        card.className = 'pack-upload';
+        card.innerHTML =
+            "<p class='lock'>Upload " + title + " to your Furby to use these buttons.</p>" +
+            "<div class='upcard'>" +
+            "<label class='check'><input type='checkbox'><span>Reset your Furby: turn it upside down, then hold its tongue and pull its tail for 10 seconds until its eyes turn off.</span></label>" +
+            "<label class='check'><input type='checkbox'><span>Keep this screen on until the upload is done. It can take up to 4 minutes.</span></label>" +
+            "<progress></progress><p class='eta'></p>" +
+            "<button class='upload-btn'>Upload " + title + "</button></div>";
+        const ready = document.createElement('p');
+        ready.className = 'pack-ready';
+        ready.textContent = title + ' is on your Furby. Tap a song to make it perform.';
+        h2.after(card, ready, buttons);
+        card.querySelectorAll('input').forEach(c => c.addEventListener('change', refreshPacks));
+        card.querySelector('.upload-btn').addEventListener('click', () => uploadPack(id));
+    }
+    refreshPacks();
+}
+
+function refreshPacks() {
+    const title = Object.entries(PACKS).find(([, f]) => f === loadedDLC);
+    document.body.classList.toggle('show-pack-tip', !loadedDLC && !/^songs/.test(currentSection));
+    const other = loadedDLC && !title && dlcdata[loadedDLC];
+    document.getElementById('loaded').textContent = title ? 'On your Furby: Song Pack ' + title[0].slice(5) : other ? 'On your Furby: ' + other.title : '';
+    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('on-furby', a.getAttribute('href') === '#' + (title && title[0])));
+    for (const [id, file] of Object.entries(PACKS)) {
+        const sec = document.getElementById(id);
+        const card = sec.querySelector('.pack-upload');
+        if (!card) continue;
+        const loaded = loadedDLC === file;
+        card.style.display = loaded ? 'none' : '';
+        sec.querySelector('.pack-ready').style.display = loaded ? '' : 'none';
+        sec.querySelector('.pack-buttons').classList.toggle('locked', !loaded);
+        const ticks = [...card.querySelectorAll('input')].every(c => c.checked);
+        const btn = card.querySelector('.upload-btn');
+        if (ticks && isConnected && !uploading) btn.removeAttribute('disabled'); else btn.setAttribute('disabled', 'disabled');
+    }
+}
+
+async function uploadPack(id) {
+    const sec = document.getElementById(id);
+    const card = sec.querySelector('.pack-upload');
+    const bar = card.querySelector('progress');
+    const eta = card.querySelector('.eta');
+    const btn = card.querySelector('.upload-btn');
+    uploading = true;
+    btn.textContent = 'Uploading...';
+    refreshPacks();
+    window.uploadProgressEl = bar;
+    const started = performance.now();
+    eta.textContent = 'Getting your Furby ready...';
+    const timer = setInterval(() => {
+        if (!bar.max || !bar.value) return;
+        const secs = (performance.now() - started) / 1000;
+        const left = (bar.max - bar.value) / (bar.value / secs);
+        eta.textContent = left > 90 ? 'Uploading... about ' + Math.round(left / 60) + ' minutes left' : left > 45 ? 'Uploading... about a minute left' : 'Uploading... almost done';
+    }, 1000);
+    let ok = false;
+    try { ok = await fetchAndUploadDLC('dlc/' + PACKS[id]); } catch (e) { log(e.message || e); }
+    clearInterval(timer);
+    window.uploadProgressEl = null;
+    uploading = false;
+    btn.textContent = 'Upload Song Pack ' + id.slice(5);
+    eta.textContent = ok ? '' : 'The upload didn\'t work. Reset your Furby and try again.';
+    if (ok) setupDLCButtons(dlcdata[PACKS[id]]);
+    else refreshPacks();
+}
+
+// the connect screen can't do anything without Web Bluetooth, so say so plainly
+if (!('bluetooth' in navigator)) {
+    document.getElementById('connect-text').textContent = "This browser can't connect to a Furby. Please open this page in Chrome on Android or a computer.";
+    document.querySelector('#connect-screen .big').style.display = 'none';
+}
 </script>
 
 </body>

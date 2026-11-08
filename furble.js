@@ -282,7 +282,7 @@ async function fetchAndUploadDLC(dlcurl) {
     let buf = await response.arrayBuffer();
     let chksumOriginal = adler32(buf);
     log('Fetched DLC from server:', dlcurl, ' checksum 0x' + chksumOriginal.toString(16));
-    var progress = document.getElementById('dlcprogress');
+    var progress = window.uploadProgressEl || document.getElementById('dlcprogress');
     progress.max = buf.byteLength;
 
     try {
@@ -312,7 +312,7 @@ async function fetchAndUploadDLC(dlcurl) {
         log(e.message);
         console.error(e);
         await setAntennaColor(255,0,0);
-        return;
+        return false;
     } finally {
         progress.style.display = 'none';
         await enableEyes(true); // eyes on
@@ -342,11 +342,13 @@ async function fetchAndUploadDLC(dlcurl) {
             throw new Error('Failed to activate');
         msg.ok('DLC activated!');
         await setAntennaColor(0,255,0);
+        return true;
     } catch (e) {
         msg.error('DLC activation failed :(');
         log(e.message);
         console.log(e);
         await setAntennaColor(255,0,0);
+        return false;
     } 
 }
 
@@ -385,38 +387,59 @@ function uploadDLC(dlcbuf, filename, progresscb) {
     let sendPos = 0;
     let rxPackets = 0;
     let CHUNK_SIZE = 20;
-    let MAX_BUFFERED_PACKETS = 10;
+    let MAX_BUFFERED_PACKETS = 10;  // Furby seems to ack only while packets arrive; pausing below this stalled the transfer
+    let LOG_THROTTLE_INTERVAL = 50;  // Log every N iterations when paused
+    let MAX_PAUSE_MS = 2000;
+    // Sending faster than this dropped packets on macOS, and the Furby then timed out
+    // waiting for them. Override with ?packetDelay=<ms>.
+    let packetDelay = new URLSearchParams(location.search).get('packetDelay');
+    let PACKET_DELAY_MS = packetDelay && Number(packetDelay) >= 0 ? Number(packetDelay) : 15;
+    let pausedSince = 0;
+    let startedAt = performance.now();
     let maxRx = 0;
     let failedWrites = 0;
 
     return new Promise((resolve, reject) => {
+        let logCounter = 0;
         let transferNextChunk = () => {
             if (!isTransferring)
                 return;
             if (rxPackets > MAX_BUFFERED_PACKETS) {
-                log(`rxPackets=${rxPackets}, pausing...`);
-                setTimeout(transferNextChunk, 100);
-                return;
+                pausedSince = pausedSince || performance.now();
+                // The Furby seems to ack only while packets arrive, so don't wait on it forever
+                if (performance.now() - pausedSince < MAX_PAUSE_MS) {
+                    if (logCounter++ % LOG_THROTTLE_INTERVAL == 0) {
+                        log(`rxPackets=${rxPackets}, pausing...`);
+                    }
+                    setTimeout(transferNextChunk, 100);
+                    return;
+                }
+                log(`rxPackets=${rxPackets} for ${MAX_PAUSE_MS}ms, resuming anyway`);
+                rxPackets = 0;
             }
+            pausedSince = 0;
             let chunk = dlcbuf.slice(sendPos, sendPos + CHUNK_SIZE);
             if (chunk.byteLength > 0) {
                 furby_chars.FileWrite.writeValue(chunk).then(() => {
                     lastCommandSent = performance.now();
                     sendPos += chunk.byteLength;
+                    failedWrites = 0;
                     if (progresscb)
                         progresscb(sendPos, size, maxRx);
-                    if (sendPos < size)
-                        setTimeout(transferNextChunk, 1);
-                    else 
-                        log('Sent final packet');
+                    if (sendPos < size) {
+                        setTimeout(transferNextChunk, PACKET_DELAY_MS);
+                    } else {
+                        log(`Sent final packet: ${sendPos} bytes in ${((performance.now() - startedAt) / 1000).toFixed(1)}s, ${PACKET_DELAY_MS}ms/packet, maxRx=${maxRx}`);
+                    }
                 }).catch(error => {
                     //removeGPListenCallback(hnd)
                     console.log(error);
-                    if (++failedWrites > 3) {
-                        log('FileWrite.writeValue failed, will retry');
+                    failedWrites++;
+                    if (failedWrites <= 3) {
+                        log(`FileWrite.writeValue failed (failure ${failedWrites}), retrying...`);
                         setTimeout(transferNextChunk, 16);
                     } else {
-                        log('FileWrite.writeValue failed, giving up after too many failures');
+                        log(`FileWrite.writeValue failed, giving up after ${failedWrites} failures`);
                         isTransferring = false;
                         removeGPListenCallback(hnd);
                         reject(error);
@@ -479,6 +502,7 @@ function onDisconnected() {
     msg.error('Device Disconnected');
     clearInterval(keepAliveTimer);
     isConnected = false;
+    document.body.classList.remove('connected');
     document.getElementById('connbtn').textContent = 'Connect';
     document.getElementById('state').textContent = 'Not Connected';
     enableButtons(false);
@@ -498,6 +522,7 @@ function enableButtons(enabled) {
 function onConnected() {
     startKeepAlive();
     isConnected = true;
+    document.body.classList.add('connected');
     msg.ok('Connected!');
     document.getElementById('connbtn').textContent = 'Disconnect';
     document.getElementById('state').textContent = 'Connected';
